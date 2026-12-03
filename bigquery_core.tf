@@ -5,17 +5,16 @@ resource "google_bigquery_dataset" "health_metrics" {
   description   = "Central dataset for Data Commons service health and on-call metrics"
   location      = var.region
 
-  # Ensure we can delete this during testing / tear down (No Deletion Protection)
-  delete_contents_on_destroy = true
+  # Hardened 2026-12-03: refuse to destroy a non-empty dataset
+  delete_contents_on_destroy = false
 }
 
 # Define the Raw Metrics Table schema
 resource "google_bigquery_table" "raw_metrics_table" {
   dataset_id = google_bigquery_dataset.health_metrics.dataset_id
   table_id   = "raw_metrics"
-  
-  # Allow easy teardown for testing
-  deletion_protection = false
+
+  deletion_protection = true
 
   schema = <<EOF
 [
@@ -85,10 +84,10 @@ EOF
 
 # 4a. Native Raw Tables for Cloud Build & Cloud Deploy
 resource "google_bigquery_table" "cloud_build_raw" {
-  dataset_id = google_bigquery_dataset.health_metrics.dataset_id
-  table_id   = "cloud_builds_raw"
-  project    = var.hub_project_id
-  deletion_protection = false
+  dataset_id          = google_bigquery_dataset.health_metrics.dataset_id
+  table_id            = "cloud_builds_raw"
+  project             = var.hub_project_id
+  deletion_protection = true
 
   schema = <<EOF
 [
@@ -102,10 +101,10 @@ EOF
 }
 
 resource "google_bigquery_table" "cloud_deploy_raw" {
-  dataset_id = google_bigquery_dataset.health_metrics.dataset_id
-  table_id   = "cloud_deploy_raw"
-  project    = var.hub_project_id
-  deletion_protection = false
+  dataset_id          = google_bigquery_dataset.health_metrics.dataset_id
+  table_id            = "cloud_deploy_raw"
+  project             = var.hub_project_id
+  deletion_protection = true
 
   schema = <<EOF
 [

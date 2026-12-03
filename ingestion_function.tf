@@ -3,6 +3,7 @@ data "archive_file" "function_source" {
   type        = "zip"
   source_dir  = "${path.module}/ingestion"
   output_path = "${path.module}/ingestion.zip"
+  excludes    = ["venv", "__pycache__", "observability_survey.csv", "backfill.py", "upload_observability.py"]
 }
 
 # Stores the zip in GCS
@@ -25,7 +26,7 @@ resource "google_cloudfunctions2_function" "metrics_ingestion" {
   description = "Ingests Data Commons Cloud Monitoring metrics into BigQuery"
 
   build_config {
-    runtime     = "python310"
+    runtime     = "python312"
     entry_point = "fetch_and_write_metrics"
 
     source {
@@ -40,6 +41,9 @@ resource "google_cloudfunctions2_function" "metrics_ingestion" {
     max_instance_count = 1
     available_memory   = "256M"
     timeout_seconds    = 60
+
+    service_account_email = google_service_account.ingest_sa.email
+    ingress_settings      = "ALLOW_INTERNAL_ONLY"
 
     environment_variables = {
       PROJECT_ID = var.hub_project_id
