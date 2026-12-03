@@ -1,3 +1,9 @@
+> [!WARNING]
+> **Moved.** This code now lives in
+> [datacommonsorg/tools/service_health](https://github.com/datacommonsorg/tools/tree/main/service_health)
+> and its Terraform state was migrated on 2026-12-03. This repository is
+> archived; do not plan or apply from it.
+
 # Data Commons On-Call Health Audit
 
 This repository contains the automated, GCP-native infrastructure required to collect, calculate, and store Service Health and On-call Fatigue metrics, as defined in the Data Commons On-Call Health Audit design doc.
